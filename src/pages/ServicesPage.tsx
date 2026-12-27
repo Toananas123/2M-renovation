@@ -12,13 +12,13 @@ interface ServicesPageProps {
 const RENOVATION_FAQS: FaqEntry[] = [
   { question: 'Quels travaux de peinture réalisez-vous ?', answer: 'Tous travaux de peinture intérieure : préparation des supports, peinture des murs et plafonds, finitions soignées, pièce par pièce ou logement entier.' },
   { question: 'Faites-vous aussi les revêtements de sols et muraux ?', answer: 'Oui, la pose de revêtements de sols et de revêtements muraux fait partie des prestations de 2M RÉNOVATION, coordonnée avec la peinture pour un résultat harmonieux.' },
-  { question: 'Le devis est-il gratuit ?', answer: 'Oui, le devis est gratuit et sans engagement. Appelez le 06 27 06 16 56 ou envoyez votre demande par WhatsApp.' },
+  { question: 'Le devis est-il gratuit ?', answer: 'Oui, le devis est gratuit et sans engagement. Appelez le 06 27 06 16 56 ou envoyez votre demande avec le formulaire de devis ci-dessous.' },
 ];
 
 const PIECES_FAQS: FaqEntry[] = [
   { question: 'Que comprend l’aménagement d’une salle de bain ?', answer: 'Les revêtements de sols et de murs, la peinture et les finitions, pour une salle de bain pratique et agréable au quotidien.' },
   { question: 'Et pour une cuisine ?', answer: 'Revêtements de sols et muraux, peinture et finitions, dans le cadre de l’aménagement ou de la rénovation de votre cuisine.' },
-  { question: 'Comment demander un devis ?', answer: 'Appelez le 06 27 06 16 56 ou utilisez le formulaire ci-dessous : votre demande part directement sur WhatsApp, devis gratuit et sans engagement.' },
+  { question: 'Comment demander un devis ?', answer: 'Appelez le 06 27 06 16 56 ou utilisez le formulaire ci-dessous : cliquez sur « Envoyer le devis », votre demande part directement par e-mail, devis gratuit et sans engagement.' },
 ];
 
 export function ServicesPage({ mode, onNavigate }: ServicesPageProps) {

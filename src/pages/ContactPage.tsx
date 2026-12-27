@@ -84,7 +84,7 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
           <div className="lg:col-span-7">
             <QuoteForm
               title="Formulaire de demande de devis"
-              subtitle="Décrivez votre projet de peinture, rénovation, salle de bain ou cuisine. Envoi direct sur WhatsApp."
+              subtitle="Décrivez votre projet de peinture, rénovation, salle de bain ou cuisine, puis cliquez sur « Envoyer le devis »."
             />
           </div>
         </div>

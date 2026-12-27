@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { MessageCircle, Phone, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Send, Phone, ShieldCheck, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { SITE_INFO, ALL_SERVICES } from '../data/siteData';
 
 interface QuoteFormProps {
@@ -15,7 +15,7 @@ export function QuoteForm({
   defaultService = 'Tous travaux de peinture',
   compact = false,
   title = 'Demander votre devis gratuit',
-  subtitle = 'Échange direct avec Mohamed · Réponse par téléphone ou WhatsApp.',
+  subtitle = 'Remplissez le formulaire, votre demande part directement par e-mail. Réponse par téléphone.',
 }: QuoteFormProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -24,6 +24,7 @@ export function QuoteForm({
   const [clientType, setClientType] = useState<'particulier' | 'professionnel'>('particulier');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
   useEffect(() => { setService(defaultService); }, [defaultService]);
 
@@ -37,19 +38,36 @@ export function QuoteForm({
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'sending') return;
     if (!validate()) return;
-    const lines = [
-      'Bonjour, je souhaite un devis gratuit.',
-      `Nom : ${name.trim()} (${clientType})`,
-      `Téléphone : ${phone.trim()}`,
-      `Commune du chantier : ${city.trim()}`,
-      `Type de travaux : ${service}`,
-    ];
-    if (message.trim()) lines.push(`Message : ${message.trim()}`);
-    const url = `https://wa.me/33627061656?text=${encodeURIComponent(lines.join('\n'))}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    setStatus('sending');
+    try {
+      const response = await fetch('/api/devis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          city: city.trim(),
+          service,
+          clientType,
+          message: message.trim(),
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.ok) {
+        throw new Error('send_failed');
+      }
+      setStatus('success');
+      setName('');
+      setPhone('');
+      setCity('');
+      setMessage('');
+    } catch {
+      setStatus('error');
+    }
   };
 
   const inputCls = (err?: string) =>
@@ -110,10 +128,26 @@ export function QuoteForm({
           <textarea id={`qf-msg-${compact ? 'c' : 'f'}`} rows={compact ? 2 : 4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Pièces concernées, surface approximative, délais souhaités..." className={`${inputCls()} resize-y`} />
         </div>
 
-        <button type="submit" className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm sm:text-base rounded-md transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2">
-          <MessageCircle className="w-5 h-5" />
-          <span>Envoyer ma demande sur WhatsApp</span>
-          <ArrowRight className="w-4 h-4" />
+        {status === 'success' && (
+          <p role="status" className="flex items-start gap-2 text-sm font-medium text-green-800 bg-green-50 border border-green-200 rounded-md px-3.5 py-3">
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
+            <span>Votre demande de devis a bien été envoyée. Mohamed vous recontactera par téléphone.</span>
+          </p>
+        )}
+        {status === 'error' && (
+          <p role="alert" className="flex items-start gap-2 text-sm font-medium text-red-800 bg-red-50 border border-red-200 rounded-md px-3.5 py-3">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>
+              L’envoi n’a pas pu aboutir. Réessayez, ou appelez directement le{' '}
+              <a href={SITE_INFO.phoneHref} className="font-bold underline tabular-nums">{SITE_INFO.phoneDisplay}</a>.
+            </span>
+          </p>
+        )}
+
+        <button type="submit" disabled={status === 'sending'} className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 bg-red-600 hover:bg-red-700 active:bg-red-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base rounded-md transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2">
+          {status === 'sending' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+          <span>{status === 'sending' ? 'Envoi en cours…' : 'Envoyer le devis'}</span>
+          {status !== 'sending' && <ArrowRight className="w-4 h-4" />}
         </button>
 
         <div className="flex items-center justify-between gap-3 pt-2 text-xs text-neutral-500">

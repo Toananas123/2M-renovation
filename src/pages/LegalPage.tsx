@@ -45,8 +45,10 @@ export function LegalPage({ onNavigate }: LegalPageProps) {
             <h2 className="font-display font-bold text-xl text-neutral-900 mb-2">2. Demandes de devis et données personnelles</h2>
             <p>
               Les informations saisies dans le formulaire de devis (nom, numéro de téléphone,
-              commune et description du projet) servent uniquement à préparer votre demande,
-              transmise par WhatsApp au {SITE_INFO.phoneDisplay}. Elles ne sont ni revendues ni cédées à des tiers.
+              commune et description du projet) servent uniquement à traiter votre demande.
+              Elles sont transmises par e-mail à Horama Studio (tbanhng@gmail.com), qui les
+              transmet à {SITE_INFO.brandName} pour vous recontacter. Elles ne sont ni
+              revendues ni cédées à des tiers.
             </p>
             <p className="mt-2">
               Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez
