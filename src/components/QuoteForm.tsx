@@ -44,20 +44,29 @@ export function QuoteForm({
     if (!validate()) return;
     setStatus('sending');
     try {
-      const response = await fetch('/api/devis', {
+      // Envoi direct par e-mail à Horama Studio via FormSubmit (AJAX, sans redirection).
+      const response = await fetch('https://formsubmit.co/ajax/tbanhng@gmail.com', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
-          name: name.trim(),
-          phone: phone.trim(),
-          city: city.trim(),
-          service,
-          clientType,
-          message: message.trim(),
+          _subject: 'Nouvelle demande de devis — 2M RÉNOVATION',
+          _template: 'table',
+          _url: window.location.href,
+          Nom: name.trim(),
+          'Type de client': clientType,
+          Téléphone: phone.trim(),
+          'Commune du chantier': city.trim(),
+          'Type de travaux': service,
+          Message: message.trim() || '(aucun message)',
+          Source: 'Formulaire de devis du site 2m-renovation.vercel.app',
         }),
       });
       const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.ok) {
+      const sent = response.ok && data && (data.success === true || data.success === 'true');
+      if (!sent) {
         throw new Error('send_failed');
       }
       setStatus('success');
